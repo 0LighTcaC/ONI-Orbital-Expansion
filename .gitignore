@@ -1,0 +1,8 @@
+*.zip
+*.bak
+*.dll
+*.exe
+*.enabled
+*.disabled
+*.log
+.vs/
