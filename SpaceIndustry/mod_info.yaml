@@ -1,0 +1,4 @@
+requiredDlcIds: [EXPANSION1_ID]
+minimumSupportedBuild: 0
+version: 2.0.2
+APIVersion: 2
