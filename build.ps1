@@ -10,5 +10,5 @@ if($LASTEXITCODE){exit 1}
 $stage=Join-Path $env:TEMP ("SI-release-"+[guid]::NewGuid())
 $runtime=New-Item -ItemType Directory -Path "$stage/SpaceIndustry" -ErrorAction Stop
 Copy-Item SpaceIndustry/SpaceIndustry.dll,SpaceIndustry/mod.yaml,SpaceIndustry/mod_info.yaml,SpaceIndustry/anim -Destination $runtime.FullName -Recurse -ErrorAction Stop
-Compress-Archive $runtime.FullName SpaceIndustry-2.0.2.zip -Force -ErrorAction Stop
+Compress-Archive $runtime.FullName SpaceIndustry-2.0.3.zip -Force -ErrorAction Stop
 

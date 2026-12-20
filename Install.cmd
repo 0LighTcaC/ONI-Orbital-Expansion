@@ -15,7 +15,7 @@ for %%F in (SpaceIndustry.dll mod.yaml mod_info.yaml) do (
  fc /b "SpaceIndustry\%%F" "%dest%\%%F" >nul || goto fail
 )
 xcopy "%~dp0SpaceIndustry\anim" "%dest%\anim\" /e /i /y /v >nul || goto fail
-echo SpaceIndustry 2.0.2 installed and verified.
+echo SpaceIndustry 2.0.3 installed and verified.
 pause
 exit /b 0
 :fail

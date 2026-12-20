@@ -1,6 +1,6 @@
 # 轨道时代：空间站拓展
 
-**astra6.3 制作** · 《缺氧》模组 · v2.0.2 · 简体中文 · 需要《眼冒金星！》（Spaced Out!）DLC
+**astra6.3 制作** · 《缺氧》模组 · v2.0.3 · 简体中文 · 需要《眼冒金星！》（Spaced Out!）DLC
 
 在星图上部署一座拥有独立内部空间的空间站。火箭可以把复制人和物资送到站里，换一批乘员再出发。留下的复制人可以继续扩建、种植作物，为下一趟航班备货。
 
@@ -9,7 +9,7 @@
 ## 安装与存档
 
 - **Steam**　创意工坊版发布后，订阅并在游戏的模组列表中启用并重启。
-- **手动安装**　在 GitHub Releases 下载 `SpaceIndustry-Install-2.0.2.zip`。解压后把 `SpaceIndustry` 文件夹放到文档目录下的 `Klei/OxygenNotIncluded/mods/Local/`，再进游戏启用并重启。自动生成的 Source code 压缩包不含编译好的 DLL。
+- **手动安装**　在 GitHub Releases 下载 `SpaceIndustry-Install-2.0.3.zip`。解压后把 `SpaceIndustry` 文件夹放到文档目录下的 `Klei/OxygenNotIncluded/mods/Local/`，再进游戏启用并重启。自动生成的 Source code 压缩包不含编译好的 DLL。
 - **更新**　先备份存档并退出游戏。手动更新时，把旧版文件夹移到模组目录之外。请勿同时启用本地版和创意工坊版。
 
 新版星图和矿带分布需要新建星群。早期固定尺寸空间站保留原有布局，若要逐舱扩建，请重新部署一座新站。内部标识沿用 `ZeroLighTcaC.SpaceIndustry`。
@@ -84,7 +84,7 @@
 
 与其他修改星图生成、火箭或植物生长的模组搭配使用时，建议先在独立存档中测试。
 
-开发用的扩展缩放和新档全图揭示开关默认关闭，正式安装包不含这些开关。
+新星群保留原版探索迷雾，未启用的额外 DLC 对应矿带不会参与扩增。正式包不含扩展缩放调试开关。
 
 ## 从源码构建
 
@@ -94,7 +94,7 @@
 .\build.ps1 -Managed 'D:\SteamLibrary\steamapps\common\OxygenNotIncluded\OxygenNotIncluded_Data\Managed' -Compiler 'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\Roslyn\csc.exe'
 ```
 
-输出为 SpaceIndustry-2.0.2.zip。仓库包含模组资源，不包含游戏程序集。Check 开头的 C# 文件用于离线检查，不会编入模组。
+输出为 SpaceIndustry-2.0.3.zip。仓库包含模组资源，不包含游戏程序集。Check 开头的 C# 文件用于离线检查，不会编入模组。
 
 ## 反馈
 

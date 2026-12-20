@@ -9,6 +9,28 @@ class CheckStation{
  AppDomain.CurrentDomain.AssemblyResolve+=(o,e)=>{string f=Path.Combine(args[0],new AssemblyName(e.Name).Name+".dll");return File.Exists(f)?Assembly.LoadFrom(f):null;};
  var asm=Assembly.LoadFrom(Path.GetFullPath("SpaceIndustry/SpaceIndustry.dll"));
  var flags=BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Public;
+ if(asm.GetType("SpaceIndustry.RevealStarMap")!=null||asm.GetType("SpaceIndustry.RevealFallback")!=null)throw new Exception("reveal");
+ var beltAllowed=asm.GetType("SpaceIndustry.BeltAvailability").GetMethod("Allowed",flags);
+ var set=beltAllowed.GetParameters()[1].ParameterType;
+ string prefix="HarvestableSpacePOI_";
+ var belts=new[]{"DLC2CeresField","DLC2CeresOreField","DLC4PrehistoricMixingField","DLC4PrehistoricOreField","DLC4ImpactorDebrisField1","DLC4ImpactorDebrisField2","DLC4ImpactorDebrisField3","DLC5AquaticMixingField","DLC5AquaticOreField"};
+ for(int mask=0;mask<8;mask++){
+  var active=Activator.CreateInstance(set);
+  var pool=Activator.CreateInstance(set);
+  var add=set.GetMethod("Add");
+  int[] packs={2,4,5};
+  for(int j=0;j<3;j++)if((mask&(1<<j))!=0)add.Invoke(active,new object[]{"DLC"+packs[j]+"_ID"});
+  foreach(var belt in belts){
+   string id=prefix+belt;
+   if((bool)beltAllowed.Invoke(null,new[]{id,active,pool}))throw new Exception("missing catalog entry");
+   add.Invoke(pool,new object[]{id});
+   bool expected=(mask&(1<<Array.IndexOf(packs,belt[3]-'0')))!=0;
+   if((bool)beltAllowed.Invoke(null,new[]{id,active,pool})!=expected)throw new Exception(id);
+  }
+  foreach(string id in new[]{prefix+"OilyAsteroidField",prefix+"DLCModCustom","OtherPOI"})
+   if(!(bool)beltAllowed.Invoke(null,new[]{id,active,pool}))throw new Exception(id);
+ }
+ Console.WriteLine("8 DLC combinations, 9 belts, missing entries, custom IDs and no reveal passed");
  var method=asm.GetType("SpaceIndustry.StationTemplate").GetMethod("Prefix",flags);
  object[] input={"SpaceIndustry/interiors/station80x60",null};
  if((bool)method.Invoke(null,input))throw new Exception("Missing station override");
@@ -241,6 +263,7 @@ class CheckStation{
  Console.WriteLine("Port checks: 6 configs, 144 pairs, "+pairs+" directional links, 242 range cases, 3 shared capacity tests");
  Console.WriteLine("DLL checks OK: 4960 vacuum, 124 shell, 1 console, 1 receiver, 6 docking cells, default habitat unchanged");
  }}
+
 
 
 

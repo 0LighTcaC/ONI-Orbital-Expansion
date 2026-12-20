@@ -19,6 +19,7 @@ static class BeltMix {
   weights[to]=existing+moved;
  }
  static void Postfix(List<HarvestablePOIConfig.HarvestablePOIParams> __result){
+  BeltAvailability.Capture(__result.Select(p=>p.id));
   foreach(var entry in __result){
    var w=entry.poiType.harvestableElements;
    if(entry.id==Oil){
@@ -37,7 +38,6 @@ static class MapDebug {
  public static string folder;
  static bool Enabled(string name)=>System.IO.File.Exists(System.IO.Path.Combine(folder,name+".enabled"));
  public static bool Zoom=>Enabled("ExtendedZoom");
- public static bool Reveal=>Enabled("RevealNewGame");
 }
 [HarmonyPatch(typeof(ClusterMapScreen),"OnKeyDown")]
 static class ZoomInput {
@@ -61,36 +61,39 @@ static class ZoomRatio {
   __result=Mathf.Clamp01((__result*100f+40f)/240f);
  }
 }
-[HarmonyPatch(typeof(Game),"SetGameStarted")]
-static class RevealStarMap {
- static Game revealed;
- static bool Prepare()=>MapDebug.Reveal;
- static void Postfix()=>TryReveal();
- public static void TryReveal(){
-  if(Game.Instance==null || object.ReferenceEquals(Game.Instance,revealed))return;
-  if(SaveLoader.Instance==null || SaveLoader.Instance.loadedFromSave || ClusterGrid.Instance==null || SaveGame.Instance==null)return;
-  var fog=SaveGame.Instance.GetSMI<ClusterFogOfWarManager.Instance>();
-  if(fog==null)return;
-  fog.RevealLocation(AxialI.ZERO,ClusterGrid.Instance.numRings-1,2);
-  revealed=Game.Instance;
-  Debug.Log("[SpaceIndustry] New cluster revealed");
- }
-}
-[HarmonyPatch(typeof(ClusterMapScreen),"OnShow")]
-static class RevealFallback {
- static bool Prepare()=>MapDebug.Reveal;
- static void Postfix(bool __0){if(__0)RevealStarMap.TryReveal();}
-}
 public class Mod : KMod.UserMod2 {
  public override void OnLoad(Harmony h) {
   if (!DlcManager.IsExpansion1Active()) return;
   MapDebug.folder=System.IO.Directory.Exists(path)?path:System.IO.Path.GetDirectoryName(path);
+  BeltAvailability.Load();
   base.OnLoad(h);
   var order=(List<string>)AccessTools.Field(typeof(SelectModuleSideScreen),"moduleButtonSortOrder").GetValue(null);
   if(!order.Contains(StationKitConfig.ID))order.Insert(Math.Max(0,order.IndexOf("PioneerModule")),StationKitConfig.ID);
   if(!order.Contains(MetalCone.ID)) order.Insert(Math.Max(0,order.IndexOf("NoseconeHarvest")),MetalCone.ID);
-  Debug.Log("[SpaceIndustry] 2.0.2 loaded zoom="+MapDebug.Zoom+" reveal="+MapDebug.Reveal+"");
+  Debug.Log("[SpaceIndustry] 2.0.3 loaded zoom="+MapDebug.Zoom);
  }
+}
+// GenerateConfigs has already applied the game's DLC restrictions. Worldgen runs
+// on a worker, so publish a fresh read-only snapshot instead of querying Steam there.
+static class BeltAvailability {
+ const string Prefix="HarvestableSpacePOI_";
+ static volatile HashSet<string> catalog;
+ static volatile HashSet<string> enabled;
+ internal static void Load()=>enabled=new HashSet<string>(DlcManager.GetActiveDLCIds(),StringComparer.Ordinal);
+ internal static void Capture(IEnumerable<string> ids)=>catalog=new HashSet<string>(ids,StringComparer.Ordinal);
+ internal static bool Allowed(string id,HashSet<string> active,HashSet<string> available){
+  if(id==null||!id.StartsWith(Prefix+"DLC",StringComparison.Ordinal))return true;
+  string dlc;
+  switch(id.Substring(Prefix.Length)){
+   case "DLC2CeresField":case "DLC2CeresOreField":dlc=DlcManager.DLC2_ID;break;
+   case "DLC4PrehistoricMixingField":case "DLC4PrehistoricOreField":
+   case "DLC4ImpactorDebrisField1":case "DLC4ImpactorDebrisField2":case "DLC4ImpactorDebrisField3":dlc=DlcManager.DLC4_ID;break;
+   case "DLC5AquaticMixingField":case "DLC5AquaticOreField":dlc=DlcManager.DLC5_ID;break;
+   default:return true; // leave other mods' identifiers alone
+  }
+  return active!=null&&active.Contains(dlc)&&(available==null||available.Contains(id));
+ }
+ internal static bool Keep(string id)=>Allowed(id,enabled,catalog);
 }
 [HarmonyPatch(typeof(Cluster),"AssignClusterLocations")]
 static class Map {
@@ -100,7 +103,7 @@ static class Map {
   var c=__instance;
   if(!__result || c.numRings<2 || c.poiPlacements==null) return;
   int rings=2*c.numRings-1;
-  var points=c.poiPlacements.ToDictionary(x=>Twice(x.Key),x=>x.Value);
+  var points=c.poiPlacements.Where(p=>BeltAvailability.Keep(p.Value)).ToDictionary(x=>Twice(x.Key),x=>x.Value);
   var used=new HashSet<AxialI>(points.Keys);
   foreach(var w in c.worlds) used.Add(Twice(w.data.clusterLocation));
   int before=points.Count;
